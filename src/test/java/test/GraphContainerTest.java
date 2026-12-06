@@ -45,6 +45,31 @@ public class GraphContainerTest {
 		);
 	}
 
+	@Test
+	void testPathToDMatchesMinimumWeight() {
+		var path = graphContainer.shortestPathBetween("A", "D");
+		assertEquals("A", path.get(0));
+		assertEquals("D", path.get(path.size() - 1));
+		assertEquals(4.0, graphContainer.pathWeightBetween("A", "D"));
+	}
+
+	@Test
+	void testUnknownVertexInPathThrows() {
+		assertThrows(IllegalArgumentException.class, () -> graphContainer.shortestPathBetween("Z", "A"));
+		assertThrows(IllegalArgumentException.class, () -> graphContainer.pathWeightBetween("A", "Z"));
+		assertThrows(IllegalArgumentException.class, () -> graphContainer.pathWeightBetween("Z", "A"));
+	}
+
+	@Test
+	void testDisconnectedVerticesThrow() {
+		Graph<String, DefaultEdge> g = new SimpleWeightedGraph<>(DefaultEdge.class);
+		g.addVertex("X");
+		g.addVertex("Y");
+		var c = new GraphContainer(g);
+		assertThrows(IllegalArgumentException.class, () -> c.shortestPathBetween("X", "Y"));
+		assertThrows(IllegalArgumentException.class, () -> c.pathWeightBetween("X", "Y"));
+	}
+
 	private GraphLoader mockGraphLoader() throws IOException {
 		GraphLoader graphLoader = mock(GraphLoader.class);
 		when(graphLoader.load()).thenReturn(new GraphContainer(mockGraph()));
